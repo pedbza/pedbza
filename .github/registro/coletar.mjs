@@ -12,7 +12,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const TOKEN = process.env.ATIVIDADE_TOKEN;
 const SAIDA = process.argv[2];
 const REPO_PERFIL = (process.env.REPO_PERFIL || '').toLowerCase();
-const MAX_COMMITS = 400;
+const MAX_COMMITS = Number(process.env.MAX_COMMITS) || 400;
 const MAX_BRANCHES = 60;
 
 if (!TOKEN) { console.error('Falta o secret ATIVIDADE_TOKEN.'); process.exit(1); }
