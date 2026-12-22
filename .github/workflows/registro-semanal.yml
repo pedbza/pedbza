@@ -1,0 +1,84 @@
+name: Registro semanal
+
+# Toda sexta às 18h (Brasília): lê os commits da semana em todos os repositórios
+# da conta, escreve o resumo no estilo do perfil e publica no README.
+# Os logs deste repositório são públicos: nenhum passo imprime commits ou nomes.
+
+on:
+  schedule:
+    - cron: '0 21 * * 5'
+  workflow_dispatch:
+    inputs:
+      desde:
+        description: 'Início do período (AAAA-MM-DD). Vazio = desde o último registro.'
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: registro-semanal
+  cancel-in-progress: false
+
+jobs:
+  registrar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: America/Sao_Paulo
+    steps:
+      - run: echo "TRABALHO=$RUNNER_TEMP/registro" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Coletar commits da semana
+        env:
+          ATIVIDADE_TOKEN: ${{ secrets.ATIVIDADE_TOKEN }}
+          REPO_PERFIL: ${{ github.repository }}
+          DESDE: ${{ inputs.desde && format('{0}T00:00:00-03:00', inputs.desde) || '' }}
+        run: |
+          mkdir -p "$TRABALHO"
+          node .github/registro/coletar.mjs "$TRABALHO/atividade.json"
+          cp README.md .github/registro/instrucoes.md "$TRABALHO/"
+
+      - name: Escrever o resumo
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        working-directory: ${{ runner.temp }}/registro
+        run: |
+          if [ "$(node -p "require('./atividade.json').commits.length")" = "0" ]; then
+            echo VAZIO > semana.md
+            echo "Nenhum commit no período."
+            exit 0
+          fi
+          npm install -g @anthropic-ai/claude-code > /dev/null 2>&1
+          claude -p "Siga as instruções do arquivo instrucoes.md desta pasta." \
+            --model claude-opus-5-5 \
+            --max-turns 30 \
+            --allowedTools "Read,Write" \
+            --disallowedTools "Bash,Edit,WebFetch,WebSearch" \
+            > /dev/null 2>&1 || { echo "O agente não terminou."; exit 1; }
+          test -s semana.md || { echo "O agente não gerou o resumo."; exit 1; }
+
+      - name: Conferir e montar o README
+        id: montar
+        env:
+          TERMOS_PROIBIDOS: ${{ secrets.TERMOS_PROIBIDOS }}
+        run: node .github/registro/montar.mjs "$TRABALHO/atividade.json" "$TRABALHO/semana.md" README.md
+
+      - name: Publicar
+        if: steps.montar.outputs.mudou == 'true'
+        env:
+          TITULO: ${{ steps.montar.outputs.titulo }}
+        run: |
+          git config user.name "Pedro Martins"
+          git config user.email "189534489+pedbza@users.noreply.github.com"
+          git add README.md
+          git commit -m "$TITULO"
+          git push
