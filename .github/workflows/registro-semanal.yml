@@ -12,6 +12,10 @@ on:
       desde:
         description: 'Início do período (AAAA-MM-DD). Vazio = desde o último registro.'
         required: false
+      publicar:
+        description: 'Publicar no README (desmarque para só testar)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -73,7 +77,7 @@ jobs:
         run: node .github/registro/montar.mjs "$TRABALHO/atividade.json" "$TRABALHO/semana.md" README.md
 
       - name: Publicar
-        if: steps.montar.outputs.mudou == 'true'
+        if: steps.montar.outputs.mudou == 'true' && (github.event_name == 'schedule' || inputs.publicar)
         env:
           TITULO: ${{ steps.montar.outputs.titulo }}
         run: |
