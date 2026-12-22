@@ -32,6 +32,34 @@ Publicação com um comando, serviços que voltam sozinhos após queda, acesso e
 
 ## 📅 Registro de atividades
 
+### 11/12/2026 a 18/12/2026
+
+Linguagens da semana: JavaScript · CSS · HTML · SQL
+
+**API para integração com outro sistema interno**  
+Nova API com autenticação própria que entrega resultados de consulta, contratos e telefones em formatos de resposta padronizados, documentada na referência de API e coberta por testes com dados simulados.  
+`Node.js` `Express` `API REST` `OpenAPI` `JavaScript` `Testes automatizados`
+
+**Regras de elegibilidade em todo o fluxo da proposta**  
+Consulta e preenchimento passaram a barrar contratos fora dos critérios do parceiro com uma regra única, conferida de novo no envio para a esteira. As telas também ganharam busca direta do cliente e testes de navegador cobrindo os bloqueios.  
+`JavaScript` `HTML` `CSS` `Node.js` `Puppeteer` `Testes automatizados`
+
+**Site institucional com painel de administração**  
+Site novo com catálogo de produtos, painel para cadastrar itens e back-end próprio com sessões, limite de tentativas, cabeçalhos de segurança, auditoria e roteiro de deploy documentado.  
+`Node.js` `Express` `PostgreSQL` `SQL` `JavaScript` `HTML` `CSS`
+
+**Links de formalização guardados junto à proposta**  
+Os links de assinatura devolvidos pelos parceiros passaram a ser gravados de forma estruturada em todas as integrações, com migração do banco, correção de telefones antigos e testes.  
+`Node.js` `Express` `PostgreSQL` `Testes automatizados`
+
+**Jornada de trabalho com data de vigência**  
+Mudar a jornada de um colaborador não altera mais o cálculo dos dias anteriores. As regras de apuração do ponto e o painel de gestão foram revistos junto, com testes.  
+`Node.js` `PostgreSQL` `JavaScript` `HTML` `Testes automatizados`
+
+**Carteira de clientes com mais um parceiro**  
+A carteira passou a importar e exibir os contratos de mais um parceiro, com novos campos na tela e métricas ajustadas.  
+`Node.js` `JavaScript` `HTML` `CSS` `Testes automatizados`
+
 ### 04/12/2026 a 11/12/2026
 
 Linguagens da semana: JavaScript · HTML · CSS · C# · PowerShell · Python
@@ -56,6 +84,9 @@ Reenvio da proposta sem repetir a simulação, leitura do resultado com novas te
 Front-end separado em pastas por tipo de arquivo e serviço de back-end ajustado, deixando o projeto mais simples de manter.  
 `C#` `HTML` `CSS` `JavaScript`
 
+<details>
+<summary>Ver semanas anteriores</summary>
+
 ### 27/11/2026 a 04/12/2026
 
 Linguagens da semana: JavaScript · SQL · PowerShell · CSS · HTML
@@ -71,9 +102,6 @@ Banco, fila, porta e discos de mídia passaram a ser lidos do ambiente, com um m
 **Unificação de dois projetos em um repositório**  
 Os dois sistemas passaram a viver no mesmo repositório, com dependências travadas por versão, migrations novas e documentação da operação e da troca.  
 `Node.js` `PostgreSQL` `SQL` `GitHub Actions`
-
-<details>
-<summary>Ver semanas anteriores</summary>
 
 ### 13/11/2026 a 27/11/2026
 
