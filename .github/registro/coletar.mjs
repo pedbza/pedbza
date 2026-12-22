@@ -77,6 +77,36 @@ function linguagem(arquivo) {
   return LINGUAGENS[ext] || null;
 }
 
+// Mensagem que não diz o que foi feito ("Atualização", "ajustes", "wip"...).
+// Para esses commits o agente recebe um trecho do diff para entender a entrega.
+function mensagemGenerica(mensagem) {
+  const titulo = semAcento(mensagem.split('\n')[0]).replace(/[^a-z0-9 ]/g, ' ').trim();
+  const resto = mensagem.split('\n').slice(1).join(' ').trim();
+  if (resto.length > 40) return false;
+  return titulo.length < 25 ||
+    /^(atualizacao|atualizacoes|update|updates|ajuste|ajustes|correcao|correcoes|fix|wip|teste|testes|alteracao|alteracoes|melhoria|melhorias)\b/.test(titulo);
+}
+
+function semAcento(t) {
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// Trecho do diff de um arquivo, com limite de tamanho. Fica de fora o que não
+// ajuda a entender a entrega (lock, dados de teste, imagens, minificados).
+const MAX_TRECHO_ARQUIVO = 2500;
+const MAX_TRECHO_TOTAL = Number(process.env.MAX_TRECHO_TOTAL) || 200000;
+let trechoUsado = 0;
+function trechoDaMudanca(f) {
+  if (!f.patch) return {};
+  if (/(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$|\/fixtures\/|\.min\.|\.(json|svg|map|lock)$/i.test(f.filename)) return {};
+  if (trechoUsado >= MAX_TRECHO_TOTAL) return {};
+  const trecho = f.patch.length > MAX_TRECHO_ARQUIVO
+    ? `${f.patch.slice(0, MAX_TRECHO_ARQUIVO)}\n[... cortado]`
+    : f.patch;
+  trechoUsado += trecho.length;
+  return { trecho };
+}
+
 const desde = inicioDoPeriodo();
 const ate = new Date();
 const login = process.env.AUTOR || (await gh('/user')).dados.login;
@@ -105,8 +135,10 @@ for (const repo of repos) {
       if ((c.parents || []).length > 1) continue; // merge não é entrega
       if (/^Merge (branch|remote-tracking|pull request)/.test(c.commit.message)) continue;
       const { dados: det } = await gh(`/repos/${repo.full_name}/commits/${c.sha}`);
+      const generica = mensagemGenerica(c.commit.message);
       const arquivos = (det.files || []).map((f) => ({
         arquivo: f.filename, situacao: f.status, mais: f.additions, menos: f.deletions,
+        ...(generica ? trechoDaMudanca(f) : {}),
       }));
       for (const f of arquivos) {
         const l = linguagem(f.arquivo);
