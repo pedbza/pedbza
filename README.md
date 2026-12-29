@@ -1,10 +1,10 @@
-<img src="img/cabecalho.svg" width="100%" alt="Pedro Martins, desenvolvedor full stack em Brasília, DF. Sistemas de crédito de ponta a ponta: web, mobile, integrações, automação e infraestrutura. Mais de 850 commits, mais de 450 arquivos de teste e mais de 30 registros semanais.">
+<img src="img/cabecalho-editor.svg" width="100%" alt="Pedro Martins, desenvolvedor full stack em Brasília, DF. Frentes: web, mobile, integrações, automação e infraestrutura. Mais de 850 commits, mais de 450 arquivos de teste e mais de 30 registros semanais.">
 
 Trabalho em repositórios privados, então este perfil funciona como um diário técnico: toda sexta entra aqui o que foi entregue na semana, descrito sem expor dados nem regras internas da empresa.
 
 ## Stack
 
-<img src="img/stack.svg" width="100%" alt="Stack por camada. Interface: JavaScript, HTML5, CSS3, Flutter e Dart. Servidor: Node.js e Express. Dados e filas: PostgreSQL e Redis. Automação: Python, Selenium e Puppeteer. Entrega: testes automatizados, Docker, Git e GitHub Actions.">
+<img src="img/stack-imports.svg" width="100%" alt="Stack. Interface: JavaScript, HTML5, CSS3, Flutter e Dart. Servidor: Node.js e Express. Dados: PostgreSQL e Redis. Automação: Python, Selenium e Puppeteer. Entrega: testes automatizados, Docker, Git e GitHub Actions.">
 
 ## Frentes de trabalho
 
