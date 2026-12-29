@@ -1,16 +1,25 @@
 name: Registro semanal
 
-# Toda sexta às 18h (Brasília): lê os commits da semana em todos os repositórios
-# da conta, escreve o resumo no estilo do perfil e publica no README.
+# A semana fecha toda sexta às 18h (Brasília). A rodada principal sai logo depois:
+# lê os commits da semana em todos os repositórios da conta, escreve o resumo no
+# estilo do perfil e publica no README.
+#
+# Duas rodadas de recuperação por dia conferem se ficou alguma semana fechada sem
+# registro (rodada que falhou, GitHub fora do ar, texto reprovado) e publicam a
+# que faltar, sempre no período certo de sexta a sexta. Quando está tudo em dia,
+# terminam em segundos sem fazer nada.
+#
+# Roda nos servidores do GitHub: não depende de nenhum computador ligado.
 # Os logs deste repositório são públicos: nenhum passo imprime commits ou nomes.
 
 on:
   schedule:
-    - cron: '0 21 * * 5'
+    - cron: '7 21 * * 5'     # sexta, 18h07 de Brasília: rodada principal
+    - cron: '23 0,12 * * *'  # todo dia, 21h23 e 09h23 de Brasília: recuperação
   workflow_dispatch:
     inputs:
       desde:
-        description: 'Início do período (AAAA-MM-DD). Vazio = desde o último registro.'
+        description: 'Início do período (AAAA-MM-DD). Vazio = a próxima semana fechada sem registro.'
         required: false
       publicar:
         description: 'Publicar no README (desmarque para só testar)'
@@ -42,6 +51,7 @@ jobs:
           node-version: 22
 
       - name: Coletar commits da semana
+        id: coletar
         env:
           ATIVIDADE_TOKEN: ${{ secrets.ATIVIDADE_TOKEN }}
           REPO_PERFIL: ${{ github.repository }}
@@ -52,41 +62,63 @@ jobs:
           cp README.md .github/registro/instrucoes.md "$TRABALHO/"
 
       - name: Instalar o Claude Code
+        if: steps.coletar.outputs.pendente == 'true'
         run: npm install -g @anthropic-ai/claude-code && claude --version
 
       # Pergunta sem nenhum dado dos commits: pode aparecer no log.
       - name: Verificar acesso ao Claude
+        if: steps.coletar.outputs.pendente == 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
         run: |
           claude -p "Responda apenas OK" --model claude-opus-5-5 --max-turns 1
 
-      - name: Escrever o resumo
+      # O agente escreve, o montar.mjs confere. Se a conferência reprovar, o motivo
+      # volta para o agente corrigir, até 3 tentativas. Só o tipo do resultado e o
+      # nome da regra vão para o log, nunca o texto.
+      - name: Escrever, conferir e montar o README
+        id: montar
+        if: steps.coletar.outputs.pendente == 'true'
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-        working-directory: ${{ runner.temp }}/registro
+          TERMOS_PROIBIDOS: ${{ secrets.TERMOS_PROIBIDOS }}
         run: |
-          if [ "$(node -p "require('./atividade.json').commits.length")" = "0" ]; then
-            echo VAZIO > semana.md
+          montar() {
+            node .github/registro/montar.mjs "$TRABALHO/atividade.json" "$TRABALHO/semana.md" README.md
+          }
+
+          if [ "$(node -p "require(process.env.TRABALHO + '/atividade.json').commits.length")" = "0" ]; then
             echo "Nenhum commit no período."
+            echo VAZIO > "$TRABALHO/semana.md"
+            montar
             exit 0
           fi
-          # Só o tipo do resultado vai para o log, nunca o texto do agente.
-          claude -p "Siga as instruções do arquivo instrucoes.md desta pasta." \
-            --model claude-opus-5-5 \
-            --max-turns 30 \
-            --output-format json \
-            --allowedTools "Read,Write" \
-            --disallowedTools "Bash,Edit,WebFetch,WebSearch" \
-            > "$RUNNER_TEMP/resultado.json" 2> /dev/null || true
-          node -e "try{const r=require(process.argv[1]);console.log('Resultado do agente:',r.subtype,'| erro:',r.is_error,'| turnos:',r.num_turns)}catch{console.log('O agente não devolveu resultado.')}" "$RUNNER_TEMP/resultado.json"
-          test -s semana.md || { echo "O agente não gerou o resumo."; exit 1; }
 
-      - name: Conferir e montar o README
-        id: montar
-        env:
-          TERMOS_PROIBIDOS: ${{ secrets.TERMOS_PROIBIDOS }}
-        run: node .github/registro/montar.mjs "$TRABALHO/atividade.json" "$TRABALHO/semana.md" README.md
+          PEDIDO="Siga as instruções do arquivo instrucoes.md desta pasta."
+          for tentativa in 1 2 3; do
+            echo "Tentativa $tentativa de 3."
+            if [ -s "$TRABALHO/reprovacao.txt" ]; then
+              PEDIDO="Siga as instruções do arquivo instrucoes.md desta pasta. A tentativa anterior foi reprovada na conferência: leia o reprovacao.txt e o semana.md, corrija e escreva o semana.md de novo."
+            fi
+            # A lista de termos proibidos fica só com a conferência, fora do agente.
+            ( cd "$TRABALHO" && env -u TERMOS_PROIBIDOS claude -p "$PEDIDO" \
+                --model claude-opus-5-5 \
+                --max-turns 30 \
+                --output-format json \
+                --allowedTools "Read,Write" \
+                --disallowedTools "Bash,Edit,WebFetch,WebSearch" \
+                > "$RUNNER_TEMP/resultado.json" 2> /dev/null ) || true
+            node -e "try{const r=require(process.argv[1]);console.log('Resultado do agente:',r.subtype,'| erro:',r.is_error,'| turnos:',r.num_turns)}catch{console.log('O agente não devolveu resultado.')}" "$RUNNER_TEMP/resultado.json"
+            if [ ! -s "$TRABALHO/semana.md" ]; then
+              echo "O agente não gerou o resumo."
+              continue
+            fi
+            if montar; then
+              exit 0
+            fi
+          done
+          echo "O resumo não passou na conferência em 3 tentativas. A próxima rodada de recuperação tenta de novo."
+          exit 1
 
       - name: Publicar
         if: steps.montar.outputs.mudou == 'true' && (github.event_name == 'schedule' || inputs.publicar)
@@ -95,6 +127,7 @@ jobs:
         run: |
           git config user.name "Pedro Martins"
           git config user.email "189534489+pedbza@users.noreply.github.com"
-          git add README.md
+          git add README.md .github/registro/estado.json
           git commit -m "$TITULO"
+          git pull --rebase --quiet
           git push

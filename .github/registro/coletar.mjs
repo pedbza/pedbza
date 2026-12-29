@@ -3,12 +3,15 @@
 // os logs do Actions deste repositório são públicos.
 //
 // Uso: node coletar.mjs <saida.json>
-// Variáveis: ATIVIDADE_TOKEN (obrigatória), DESDE (ISO, opcional), REPO_PERFIL (dono/nome),
+// Variáveis: ATIVIDADE_TOKEN (obrigatória), DESDE e ATE (ISO, opcionais), REPO_PERFIL (dono/nome),
 // AUTOR (login, opcional: por padrão é o dono do token)
+// Saída do passo: pendente=true|false (false quando ainda não fechou uma semana nova)
 
 import { execSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
+const ESTADO = fileURLToPath(new URL('./estado.json', import.meta.url));
 const TOKEN = process.env.ATIVIDADE_TOKEN;
 const SAIDA = process.argv[2];
 const REPO_PERFIL = (process.env.REPO_PERFIL || '').toLowerCase();
@@ -46,15 +49,29 @@ async function todasPaginas(caminho, limite = 1000) {
   return itens;
 }
 
-// Início do período: fim da última semana escrita no README (às 18h de Brasília);
-// senão, hora do último commit de registro; senão, 7 dias atrás.
+function saida(chave, valor) {
+  if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${chave}=${valor}\n`);
+}
+
+// Início do período: onde o último registro parou. O estado.json guarda a hora
+// exata (inclusive de semana sem nada para publicar); o README guarda só o dia,
+// lido como 18h de Brasília. Vale o estado, a não ser que o README tenha uma
+// semana mais nova escrita à mão. Sem nenhum dos dois: último commit de
+// registro; senão, 7 dias atrás.
 function inicioDoPeriodo() {
   if (process.env.DESDE) return new Date(process.env.DESDE);
+  let diaReadme = null;
   try {
     const readme = readFileSync('README.md', 'utf8');
     const m = readme.match(/^### \d{2}\/\d{2}\/\d{4} a (\d{2})\/(\d{2})\/(\d{4})\s*$/m);
-    if (m) return new Date(`${m[3]}-${m[2]}-${m[1]}T18:00:00-03:00`);
+    if (m) diaReadme = `${m[3]}-${m[2]}-${m[1]}`;
   } catch { /* sem README */ }
+  try {
+    const estado = new Date(JSON.parse(readFileSync(ESTADO, 'utf8')).registradoAte);
+    const valido = !Number.isNaN(estado.getTime());
+    if (valido && (!diaReadme || estado >= new Date(`${diaReadme}T00:00:00-03:00`))) return estado;
+  } catch { /* sem estado */ }
+  if (diaReadme) return new Date(`${diaReadme}T18:00:00-03:00`);
   try {
     const iso = execSync(
       'git log -1 --format=%cI --grep="^Registro de atividades:" -- README.md',
@@ -63,6 +80,17 @@ function inicioDoPeriodo() {
     if (iso) return new Date(iso);
   } catch { /* sem histórico local */ }
   return new Date(Date.now() - 7 * 24 * 3600 * 1000);
+}
+
+// Fim do período: a primeira sexta às 18h de Brasília (21h UTC) depois do início.
+// Assim a semana é sempre de sexta a sexta, mesmo quando o registro roda atrasado
+// (no sábado, no domingo ou dias depois). Rodada manual com DESDE vai até agora.
+function fimDoPeriodo(inicio) {
+  if (process.env.ATE) return new Date(process.env.ATE);
+  if (process.env.DESDE) return new Date();
+  const fim = new Date(Date.UTC(inicio.getUTCFullYear(), inicio.getUTCMonth(), inicio.getUTCDate(), 21));
+  while (fim.getUTCDay() !== 5 || fim <= inicio) fim.setUTCDate(fim.getUTCDate() + 1);
+  return fim;
 }
 
 const LINGUAGENS = {
@@ -108,7 +136,22 @@ function trechoDaMudanca(f) {
 }
 
 const desde = inicioDoPeriodo();
-const ate = new Date();
+const ate = fimDoPeriodo(desde);
+
+// Semana ainda aberta: não há o que registrar. As rodadas diárias de
+// recuperação caem aqui quando a sexta já foi publicada.
+if (ate > new Date()) {
+  writeFileSync(SAIDA, JSON.stringify({
+    pendente: false,
+    periodo: { desde: desde.toISOString(), ate: ate.toISOString() },
+    linguagens: [],
+    commits: [],
+  }, null, 2));
+  console.log(`Nenhuma semana fechada para registrar. A atual fecha em ${ate.toISOString()}.`);
+  saida('pendente', 'false');
+  process.exit(0);
+}
+
 const login = process.env.AUTOR || (await gh('/user')).dados.login;
 
 const repos = (await todasPaginas('/user/repos?affiliation=owner,collaborator,organization_member&per_page=100'))
@@ -160,10 +203,12 @@ const linguagens = Object.entries(linhasPorLinguagem)
   .map(([nome]) => nome);
 
 writeFileSync(SAIDA, JSON.stringify({
+  pendente: true,
   periodo: { desde: desde.toISOString(), ate: ate.toISOString() },
   linguagens,
   commits,
 }, null, 2));
+saida('pendente', 'true');
 
 // Só contagens no log, nunca nomes nem mensagens.
 console.log(`Commits encontrados: ${commits.length} em ${new Set(commits.map((c) => c.repositorio)).size} repositório(s).`);

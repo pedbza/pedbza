@@ -21,6 +21,17 @@ Uma ou duas frases dizendo o que foi feito e que problema resolve.
 
 Separe os itens com uma linha em branco.
 
+Limites conferidos por um programa antes de publicar (se um item passar do limite, nada é publicado):
+
+- Título: até 80 caracteres.
+- Descrição: até 350 caracteres, contando espaços, em uma linha só. Duas frases curtas cabem; se precisar de mais, corte o detalhe menos importante.
+- Descrição em texto corrido, sem `*`, crase, `#`, `<`, `>`, `[` ou `]`.
+- No máximo 8 itens.
+
+## Se a tentativa anterior foi reprovada
+
+Quando existir o arquivo `reprovacao.txt` nesta pasta, o `semana.md` que está aqui foi reprovado na conferência e o arquivo diz o motivo. Leia os dois, corrija o que foi apontado, confira os demais itens contra os mesmos limites e escreva o `semana.md` de novo, completo.
+
 ## Como escrever
 
 - Agrupe commits do mesmo assunto em um só item. Entre 2 e 6 itens por semana, os mais relevantes primeiro.

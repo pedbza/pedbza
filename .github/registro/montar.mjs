@@ -1,15 +1,28 @@
 // Confere o texto escrito pelo agente e coloca a semana no README.
-// Se qualquer regra falhar, não altera nada e sai com erro (o GitHub avisa por e-mail).
-// Nunca imprime o texto reprovado: os logs deste repositório são públicos.
+// Se qualquer regra falhar, não altera nada e sai com erro. O motivo vai para o
+// arquivo reprovacao.txt, ao lado do texto, para o agente corrigir na tentativa
+// seguinte. No log vai só o nome da regra, nunca o texto reprovado: os logs
+// deste repositório são públicos.
 //
-// Uso: node montar.mjs <atividade.json> <semana.md> <README.md>
+// Uso: node montar.mjs <atividade.json> <semana.md> <README.md> [estado.json]
 // Variável opcional: TERMOS_PROIBIDOS (secret, termos separados por vírgula ou linha)
+// Saídas do passo: mudou=true quando há algo para publicar, e titulo (do commit)
 
-import { readFileSync, writeFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, appendFileSync, rmSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const [arqAtividade, arqSemana, arqReadme] = process.argv.slice(2);
+const [arqAtividade, arqSemana, arqReadme, arqEstadoInformado] = process.argv.slice(2);
+const arqEstado = arqEstadoInformado || fileURLToPath(new URL('./estado.json', import.meta.url));
+const arqMotivo = join(dirname(arqSemana), 'reprovacao.txt');
+
 const SEMANAS_VISIVEIS = 2;
-const CABECALHO = '## 📅 Registro de atividades';
+const CABECALHO = '## Registro de atividades';
+const MAX_ITENS = 8;
+const TITULO_MIN = 3;
+const TITULO_MAX = 80;
+const DESCRICAO_MIN = 20;
+const DESCRICAO_MAX = 400;
 const TAGS = new Set([
   'Node.js', 'Express', 'PostgreSQL', 'OpenAPI', 'JavaScript', 'TypeScript', 'HTML', 'CSS',
   'Chart.js', 'Python', 'Selenium', 'Puppeteer', 'SQL', 'Dart', 'Flutter', 'PowerShell',
@@ -20,44 +33,85 @@ function saida(chave, valor) {
   if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, `${chave}=${valor}\n`);
 }
 
-function falhar(regra) {
+// `regra` aparece no log público: só nome da regra, número do item e tamanhos.
+// `detalhe` pode citar o trecho reprovado e fica só no arquivo lido pelo agente.
+function falhar(regra, detalhe = '') {
   console.error(`Texto reprovado na conferência: ${regra}. Nada foi publicado.`);
-  saida('mudou', 'false');
+  writeFileSync(arqMotivo, `Motivo da reprovação: ${regra}.\n${detalhe ? `${detalhe}\n` : ''}`);
   process.exit(1);
 }
 
 function semAcento(t) {
-  return t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  return t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
 const dataBR = (iso) => new Intl.DateTimeFormat('pt-BR', {
   timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', year: 'numeric',
 }).format(new Date(iso));
 
+// Guarda até onde o registro já foi feito, para a próxima rodada continuar daqui.
+function gravarEstado(ate) {
+  writeFileSync(arqEstado, `${JSON.stringify({ registradoAte: ate }, null, 2)}\n`);
+}
+
 const atividade = JSON.parse(readFileSync(arqAtividade, 'utf8'));
-const semana = readFileSync(arqSemana, 'utf8').replace(/\r\n/g, '\n').trim();
 const readme = readFileSync(arqReadme, 'utf8').replace(/\r\n/g, '\n');
+rmSync(arqMotivo, { force: true });
+
+// Espaço no fim das linhas e linhas em branco a mais são detalhe de escrita:
+// a conferência ignora e a montagem recoloca no padrão.
+const semana = readFileSync(arqSemana, 'utf8')
+  .replace(/\r\n/g, '\n')
+  .split('\n').map((l) => l.replace(/\s+$/, '')).join('\n')
+  .replace(/\n{3,}/g, '\n\n')
+  .trim();
+
+const inicio = dataBR(atividade.periodo.desde);
+const fim = dataBR(atividade.periodo.ate);
 
 if (!semana || semana === 'VAZIO') {
-  console.log('Nada para registrar nesta semana.');
-  saida('mudou', 'false');
+  console.log('Nada para registrar neste período.');
+  gravarEstado(atividade.periodo.ate);
+  saida('mudou', 'true');
+  saida('titulo', `Registro semanal: nada a publicar de ${inicio} a ${fim}`);
   process.exit(0);
 }
 
 // 1. Formato: blocos de título, descrição e tags.
-const itens = semana.split(/\n\s*\n/);
-if (itens.length < 1 || itens.length > 8) falhar('quantidade de itens');
-for (const item of itens) {
-  const linhas = item.split('\n');
-  if (linhas.length !== 3) falhar('item fora do formato de três linhas');
-  const [titulo, descricao, tags] = linhas;
-  if (!/^\*\*[^*`]{3,80}\*\* {2}$/.test(titulo)) falhar('título fora do formato');
-  if (!/^[^*`#<>[\]]{20,400} {2}$/.test(descricao)) falhar('descrição fora do formato');
-  if (!/^(`[^`]+`)( `[^`]+`)*$/.test(tags)) falhar('linha de tags fora do formato');
-  for (const t of tags.match(/`([^`]+)`/g).map((x) => x.slice(1, -1))) {
-    if (!TAGS.has(t)) falhar('tag fora da lista permitida');
-  }
+const blocos = semana.split(/\n\n/);
+if (blocos.length < 1 || blocos.length > MAX_ITENS) {
+  falhar(`${blocos.length} itens (o limite é ${MAX_ITENS})`);
 }
+const itens = blocos.map((bloco, i) => {
+  const n = `item ${i + 1}`;
+  const linhas = bloco.split('\n');
+  if (linhas.length !== 3) {
+    falhar(`${n}: ${linhas.length} linha(s), o formato é título, descrição e tags, uma linha cada`);
+  }
+  const [titulo, descricao, tags] = linhas;
+  const m = titulo.match(/^\*\*([^*`]+)\*\*$/);
+  if (!m) falhar(`${n}: título fora do formato`, 'O título é uma linha só, entre ** e **, sem crase.');
+  if (m[1].length < TITULO_MIN || m[1].length > TITULO_MAX) {
+    falhar(`${n}: título com ${m[1].length} caracteres (o limite é ${TITULO_MAX})`);
+  }
+  if (descricao.length < DESCRICAO_MIN || descricao.length > DESCRICAO_MAX) {
+    falhar(
+      `${n}: descrição com ${descricao.length} caracteres (o limite é ${DESCRICAO_MAX})`,
+      'Reescreva a descrição mais curta, mantendo o que a entrega faz e o principal ganho.',
+    );
+  }
+  const simbolo = descricao.match(/[*`#<>[\]]/);
+  if (simbolo) {
+    falhar(`${n}: descrição com símbolo de formatação`, `Símbolo encontrado: ${simbolo[0]} (a descrição é texto corrido).`);
+  }
+  if (!/^(`[^`]+`)( `[^`]+`)*$/.test(tags)) {
+    falhar(`${n}: linha de tags fora do formato`, 'As tags vão entre crases, separadas por um espaço.');
+  }
+  for (const t of tags.match(/`([^`]+)`/g).map((x) => x.slice(1, -1))) {
+    if (!TAGS.has(t)) falhar(`${n}: tag fora da lista permitida`, `Tag encontrada: ${t}`);
+  }
+  return `${titulo}  \n${descricao}  \n${tags}`;
+});
 
 // 2. Dados que não podem ir para um perfil público.
 const texto = semana.replace(/`[^`]+`/g, ' ').replace(/\b(Node|Chart)\.js\b/g, ' ');
@@ -75,19 +129,22 @@ const REGRAS = [
   ['identificador de código', /\b[a-z]+[A-Z][A-Za-z0-9]*\b|\b[a-z0-9]+_[a-z0-9_]+\b/],
   ['texto parecido com chave ou token', /\b[A-Za-z0-9_-]{24,}\b/],
 ];
-for (const [nome, re] of REGRAS) if (re.test(texto)) falhar(nome);
+for (const [nome, re] of REGRAS) {
+  const achado = texto.match(re);
+  if (achado) falhar(nome, `Trecho que não pode aparecer: "${achado[0]}". Reescreva sem ele.`);
+}
 
 const proibidos = (process.env.TERMOS_PROIBIDOS || '')
   .split(/[,\n]/).map((t) => semAcento(t.trim())).filter(Boolean);
 const normal = semAcento(semana);
 for (const termo of proibidos) {
   const re = new RegExp(`(^|[^a-z0-9])${termo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`);
-  if (re.test(normal)) falhar('termo da lista de proibidos');
+  if (re.test(normal)) {
+    falhar('termo da lista de proibidos', `Termo que não pode aparecer: "${termo}". Troque por uma palavra genérica.`);
+  }
 }
 
 // 3. Monta a semana e coloca no README.
-const inicio = dataBR(atividade.periodo.desde);
-const fim = dataBR(atividade.periodo.ate);
 const titulo = `### ${inicio} a ${fim}`;
 if (readme.includes(`${titulo}\n`)) {
   console.log('Esta semana já está no README.');
@@ -99,7 +156,7 @@ const blocoNovo = [
   titulo,
   '',
   ...(atividade.linguagens.length ? [`Linguagens da semana: ${atividade.linguagens.join(' · ')}`, ''] : []),
-  semana,
+  itens.join('\n\n'),
 ].join('\n');
 
 const posCab = readme.indexOf(CABECALHO);
@@ -132,6 +189,7 @@ const novo = [
 if (novo.slice(0, posCab) !== readme.slice(0, posCab)) falhar('o topo do README mudaria');
 
 writeFileSync(arqReadme, novo);
+gravarEstado(atividade.periodo.ate);
 console.log(`Semana registrada com ${itens.length} item(ns).`);
 saida('mudou', 'true');
 saida('titulo', `Registro de atividades: ${inicio} a ${fim}`);
