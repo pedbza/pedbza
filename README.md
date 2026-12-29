@@ -8,6 +8,11 @@ Trabalho em repositórios privados, então este perfil funciona como um diário 
 
 ## Frentes de trabalho
 
+<img src="img/frentes-editor.svg" width="100%" alt="Frentes de trabalho: sistema de gestão de crédito, integrações com parceiros, automação de portais, app mobile e infraestrutura e deploy.">
+
+<details>
+<summary>Ver o que cada frente entrega</summary>
+
 | Frente | O que entrega |
 |:--|:--|
 | **Sistema de gestão de crédito** | Plataforma web usada pela equipe no dia a dia: consulta de clientes, preenchimento e acompanhamento de propostas, dashboards e controle de acesso por setor. Banco versionado por migrations, com testes de API e de navegador.<br>`Node.js` `Express` `PostgreSQL` `Redis` `JavaScript` |
@@ -15,6 +20,8 @@ Trabalho em repositórios privados, então este perfil funciona como um diário 
 | **Automação de portais** | Agente instalado nas máquinas da equipe que preenche propostas em portais sem API. Recebe tarefas do sistema, devolve o resultado e é distribuído como executável versionado.<br>`Python` `Selenium` `Puppeteer` |
 | **App mobile** | Aplicativo para a operação no celular, com login por token, acesso rápido por biometria, chat em tempo real e API própria no back-end.<br>`Flutter` `Dart` `API REST` |
 | **Infraestrutura e deploy** | Publicação com um comando, serviços que voltam sozinhos após queda, acesso externo por túnel seguro e verificação automática a cada envio de código.<br>`PowerShell` `Docker` `GitHub Actions` |
+
+</details>
 
 ## Registro de atividades
 
