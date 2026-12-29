@@ -18,6 +18,34 @@ Trabalho em repositórios privados, então este perfil funciona como um diário 
 
 ## Registro de atividades
 
+### 18/12/2026 a 25/12/2026
+
+Linguagens da semana: JavaScript · CSS · HTML
+
+**Margem de aumento com digitação em lote**  
+Nova tela que traz os clientes da esteira sem repetir nenhum, consulta a margem de aumento reaproveitando consultas recentes e digita contratos em lote com as mesmas travas da digitação normal. Inclui filtros, reenvio com aviso registrado, motivo de cada recusa e relatório em planilha.  
+`Node.js` `Express` `PostgreSQL` `JavaScript` `HTML` `CSS` `Testes automatizados`
+
+**API de digitação de contratos na esteira**  
+Sistemas externos podem lançar contratos na esteira pela mesma regra de gravação das telas, com autor e parceiro tirados da autenticação e cada contrato marcado como vindo da API ou da tela. Documentada na referência de API e coberta por testes.  
+`Node.js` `Express` `PostgreSQL` `API REST` `JavaScript` `Testes automatizados`
+
+**Decisões do operador preservadas na esteira**  
+A atualização automática de status deixou de desfazer contratos pendenciados pelo operacional, com trava na própria gravação para quem pendencia durante a execução. Reprovar passou a valer para todos os usuários, e o modal sempre abre nessa opção para evitar confirmar a ação errada.  
+`Node.js` `PostgreSQL` `JavaScript` `Testes automatizados`
+
+**Lote com relatório e links de assinatura**  
+O envio em lote ao parceiro não para mais em uma janela por contrato: mostra o motivo real de cada erro, o link de quem passou e gera planilha no fim. No painel de contratos, um botão reúne todas as opções de assinatura, com abrir e copiar.  
+`JavaScript` `CSS` `Puppeteer` `Testes automatizados`
+
+**Painel único de tarefas em segundo plano**  
+Lotes, disparos, consultas, exportações e atualizações aparecem numa lista só, com abas por origem, contadores de finalizados e falhas, busca e atualização automática.  
+`Node.js` `Express` `PostgreSQL` `JavaScript` `HTML` `CSS`
+
+**Segredos no cofre e documentos pessoais sem cache**  
+Mais credenciais de parceiros e chaves de webhooks passaram a vir do cofre, lidas na hora para valer mesmo quando carregadas depois da inicialização. Documentos de RH deixaram de ficar em cache no navegador e abrem em nova aba sem serem barrados pelo bloqueador de pop-up.  
+`Node.js` `Express` `JavaScript` `Testes automatizados`
+
 ### 11/12/2026 a 18/12/2026
 
 Linguagens da semana: JavaScript · CSS · HTML · SQL
@@ -46,6 +74,9 @@ Mudar a jornada de um colaborador não altera mais o cálculo dos dias anteriore
 A carteira passou a importar e exibir os contratos de mais um parceiro, com novos campos na tela e métricas ajustadas.  
 `Node.js` `JavaScript` `HTML` `CSS` `Testes automatizados`
 
+<details>
+<summary>Ver semanas anteriores</summary>
+
 ### 04/12/2026 a 11/12/2026
 
 Linguagens da semana: JavaScript · HTML · CSS · C# · PowerShell · Python
@@ -69,9 +100,6 @@ Reenvio da proposta sem repetir a simulação, leitura do resultado com novas te
 **Reorganização de um portal interno**  
 Front-end separado em pastas por tipo de arquivo e serviço de back-end ajustado, deixando o projeto mais simples de manter.  
 `C#` `HTML` `CSS` `JavaScript`
-
-<details>
-<summary>Ver semanas anteriores</summary>
 
 ### 27/11/2026 a 04/12/2026
 
