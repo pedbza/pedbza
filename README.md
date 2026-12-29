@@ -1,36 +1,22 @@
-<img src="img/topo.svg" width="100%" alt="Pedro Martins, desenvolvedor full stack em Brasília, Distrito Federal. Mais de 850 commits e mais de 450 arquivos de teste.">
+<img src="img/cabecalho.svg" width="100%" alt="Pedro Martins, desenvolvedor full stack em Brasília, DF. Sistemas de crédito de ponta a ponta: web, mobile, integrações, automação e infraestrutura. Mais de 850 commits, mais de 450 arquivos de teste e mais de 30 registros semanais.">
 
-Meu código fica em repositórios privados da empresa. Por isso, registro aqui o que entrego a cada semana, sem expor dados nem regras internas.
+Trabalho em repositórios privados, então este perfil funciona como um diário técnico: toda sexta entra aqui o que foi entregue na semana, descrito sem expor dados nem regras internas da empresa.
 
-## 🛠️ Tecnologias
+## Stack
 
-<img src="img/tecnologias.svg" width="100%" alt="Front-end e app: JavaScript, HTML5, CSS3, Flutter. Back-end e dados: Node.js, Express, PostgreSQL, Redis. Automação (RPA): Python, Selenium, Puppeteer. Infra e qualidade: testes automatizados, Docker, Git, GitHub.">
+<img src="img/stack.svg" width="100%" alt="Stack por camada. Interface: JavaScript, HTML5, CSS3, Flutter e Dart. Servidor: Node.js e Express. Dados e filas: PostgreSQL e Redis. Automação: Python, Selenium e Puppeteer. Entrega: testes automatizados, Docker, Git e GitHub Actions.">
 
-## 📌 Projetos em destaque
+## Frentes de trabalho
 
-### Sistema de gestão para crédito consignado
-Plataforma web usada pela equipe no dia a dia: consulta de clientes, preenchimento e acompanhamento de propostas, dashboards e controle de acesso por setor. Banco versionado por migrations e testes de API e de navegador.  
-`Node.js` `Express` `PostgreSQL` `Redis` `JavaScript` `Testes automatizados`
+| Frente | O que entrega |
+|:--|:--|
+| **Sistema de gestão de crédito** | Plataforma web usada pela equipe no dia a dia: consulta de clientes, preenchimento e acompanhamento de propostas, dashboards e controle de acesso por setor. Banco versionado por migrations, com testes de API e de navegador.<br>`Node.js` `Express` `PostgreSQL` `Redis` `JavaScript` |
+| **Integrações com parceiros** | Simulação, envio e acompanhamento de propostas por API em vários parceiros, com filas em segundo plano, novas tentativas e bloqueio de envio em dobro.<br>`Node.js` `Express` `Redis` `API REST` |
+| **Automação de portais** | Agente instalado nas máquinas da equipe que preenche propostas em portais sem API. Recebe tarefas do sistema, devolve o resultado e é distribuído como executável versionado.<br>`Python` `Selenium` `Puppeteer` |
+| **App mobile** | Aplicativo para a operação no celular, com login por token, acesso rápido por biometria, chat em tempo real e API própria no back-end.<br>`Flutter` `Dart` `API REST` |
+| **Infraestrutura e deploy** | Publicação com um comando, serviços que voltam sozinhos após queda, acesso externo por túnel seguro e verificação automática a cada envio de código.<br>`PowerShell` `Docker` `GitHub Actions` |
 
-### Agente de automação para portais de parceiros
-Programa instalado nas máquinas da equipe que preenche propostas em portais sem API. Recebe tarefas do sistema, devolve o resultado e é distribuído como executável com controle de versão.  
-`Python` `Selenium`
-
-### App mobile
-Aplicativo para a operação no celular, com login por token, acesso rápido por biometria e API própria no back-end.  
-`Flutter` `Dart` `API REST`
-
-### Integrações com parceiros via API
-Simulação, envio e acompanhamento de propostas em vários parceiros, com filas em segundo plano, novas tentativas e bloqueio de envio em dobro.  
-`Node.js` `Express` `Redis` `API REST`
-
-### Infraestrutura e deploy
-Publicação com um comando, serviços que voltam sozinhos após queda, acesso externo por túnel seguro e verificação automática a cada envio de código.  
-`PowerShell` `Docker` `GitHub Actions`
-
----
-
-## 📅 Registro de atividades
+## Registro de atividades
 
 ### 11/12/2026 a 18/12/2026
 

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI','Noto Sans',Helvetica,Arial,sans-serif">
+<title>Pedro Martins, desenvolvedor full stack</title>
+<defs>
+<linearGradient id="ac" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#38c8ff"/></linearGradient>
+<linearGradient id="al" gradientUnits="userSpaceOnUse" x1="520" y1="0" x2="900" y2="0"><stop offset="0" stop-color="#8b7bff"/><stop offset="1" stop-color="#38c8ff"/></linearGradient>
+<linearGradient id="fd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111725"/><stop offset="1" stop-color="#0b0f17"/></linearGradient>
+<radialGradient id="br" cx="0.86" cy="0.1" r="0.6"><stop offset="0" stop-color="#8b7bff" stop-opacity="0.30"/><stop offset="0.55" stop-color="#38c8ff" stop-opacity="0.06"/><stop offset="1" stop-color="#38c8ff" stop-opacity="0"/></radialGradient>
+<pattern id="pt" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#34405a"/></pattern>
+<linearGradient id="ms" x1="0" y1="0" x2="1" y2="0"><stop offset="0.46" stop-color="#fff" stop-opacity="0"/><stop offset="0.72" stop-color="#fff" stop-opacity="1"/></linearGradient>
+<mask id="mk"><rect width="900" height="300" fill="url(#ms)"/></mask>
+<clipPath id="cp"><rect width="900" height="300" rx="16"/></clipPath>
+<filter id="gl" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<style>
+@keyframes pulso{0%,100%{opacity:.25;transform:scale(1)}50%{opacity:.7;transform:scale(1.35)}}
+@keyframes corre{to{stroke-dashoffset:-260}}
+.pulso{transform-box:fill-box;transform-origin:center;animation:pulso 2.8s ease-in-out infinite}
+.corre{stroke-dasharray:28 232;animation:corre 5s linear infinite}
+@media (prefers-reduced-motion:reduce){.pulso,.corre{animation:none}}
+</style>
+<g clip-path="url(#cp)">
+<rect width="900" height="300" fill="url(#fd)"/>
+<rect width="900" height="300" fill="url(#br)"/>
+<rect width="900" height="300" fill="url(#pt)" mask="url(#mk)"/>
+<g mask="url(#mk)" fill="none" stroke-linecap="round">
+<g stroke="url(#al)" stroke-width="2">
+<path d="M470 112H920"/>
+<path d="M612 112C642 112 642 170 672 170H770C800 170 800 112 830 112" opacity=".85"/>
+<path d="M706 170C736 170 736 228 766 228H920" opacity=".7"/>
+</g>
+<path class="corre" d="M470 112H920" stroke="#fff" stroke-width="2" opacity=".55"/>
+</g>
+<g mask="url(#mk)">
+<circle cx="612" cy="112" r="5" fill="#0b0f17" stroke="url(#ac)" stroke-width="2"/><circle cx="690" cy="112" r="5" fill="#0b0f17" stroke="url(#ac)" stroke-width="2"/><circle cx="760" cy="112" r="5" fill="#0b0f17" stroke="url(#ac)" stroke-width="2"/>
+<circle cx="706" cy="170" r="5" fill="#0b0f17" stroke="url(#ac)" stroke-width="2"/><circle cx="742" cy="170" r="4" fill="#0b0f17" stroke="url(#ac)" stroke-width="2"/>
+<circle cx="806" cy="228" r="4" fill="#0b0f17" stroke="url(#ac)" stroke-width="2"/><circle cx="868" cy="228" r="4" fill="#0b0f17" stroke="url(#ac)" stroke-width="2"/>
+<circle class="pulso" cx="830" cy="112" r="13" fill="#38c8ff" filter="url(#gl)"/>
+<circle cx="830" cy="112" r="7" fill="url(#ac)"/>
+<circle cx="830" cy="112" r="2.6" fill="#0b0f17"/>
+<text x="560" y="96" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" letter-spacing="1.2" fill="#5d6a80">WEB</text><text x="676" y="194" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" letter-spacing="1.2" fill="#5d6a80">MOBILE</text><text x="778" y="252" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" letter-spacing="1.2" fill="#5d6a80">AUTOMAÇÃO</text><text x="846" y="96" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" letter-spacing="1.2" fill="#5d6a80">INFRA</text>
+</g>
+</g>
+<rect x="0.5" y="0.5" width="899" height="299" rx="15.5" fill="none" stroke="#232b3a"/>
+<rect x="44" y="50" width="9" height="9" rx="2.5" fill="url(#ac)"/>
+<text x="63" y="59" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="13" font-weight="600" letter-spacing="2.6" fill="url(#ac)">DESENVOLVEDOR FULL STACK</text>
+<text x="42" y="118" font-size="54" font-weight="700" fill="#f3f5f9" letter-spacing="-1.6">Pedro Martins</text>
+<text x="44" y="158" font-size="18" fill="#93a0b4">Sistemas de crédito de ponta a ponta:</text>
+<text x="44" y="183" font-size="18" fill="#93a0b4">web, mobile, integrações, automação e infraestrutura.</text>
+<path d="M44 212H500" stroke="#1e2634"/>
+<text x="44" y="252" font-size="30" font-weight="700" fill="#f3f5f9" letter-spacing="-0.5">850+</text><text x="45" y="274" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" letter-spacing="1.2" fill="#93a0b4">COMMITS</text>
+<text x="168" y="252" font-size="30" font-weight="700" fill="#f3f5f9" letter-spacing="-0.5">450+</text><text x="169" y="274" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" letter-spacing="1.2" fill="#93a0b4">ARQUIVOS DE TESTE</text>
+<text x="342" y="252" font-size="30" font-weight="700" fill="#f3f5f9" letter-spacing="-0.5">30+</text><text x="343" y="274" font-family="ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace" font-size="11.5" letter-spacing="1.2" fill="#93a0b4">REGISTROS SEMANAIS</text>
+<g transform="translate(742 38)">
+<rect width="114" height="28" rx="14" fill="#0b0f17" fill-opacity=".6" stroke="#232b3a"/>
+<path transform="translate(13 7) scale(.58)" fill="none" stroke="#38c8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/>
+<text x="34" y="18.5" font-size="13" font-weight="500" fill="#f3f5f9">Brasília, DF</text>
+</g>
+</svg>
