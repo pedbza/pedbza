@@ -18,6 +18,34 @@ Trabalho em repositórios privados, então este perfil funciona como um diário 
 
 ## Registro de atividades
 
+### 25/12/2026 a 01/01/2027
+
+Linguagens da semana: JavaScript · PowerShell · CSS · HTML
+
+**Notificações push direto no aparelho, sem intermediário**  
+O app passou a enviar notificações direto pelo serviço oficial do sistema do aparelho, sem serviço intermediário, com registro do aparelho no login, remoção no logout e credenciais lidas do cofre. Migração do banco e testes cobrem o envio por canal.  
+`Node.js` `Express` `PostgreSQL` `Testes automatizados`
+
+**Assistente virtual e painel do atendente no app**  
+O app ganhou assistente virtual configurável pelo administrador, painel com indicadores para o atendente e pontuação de interesse de cada cliente na lista. O atendente pode iniciar a conversa, e o cliente abre o chat sem precisar de simulação.  
+`Node.js` `Express` `PostgreSQL` `API REST` `Testes automatizados`
+
+**APIs de consulta com contratos e links de assinatura**  
+As APIs para parceiros passaram a devolver todos os contratos recentes do cliente visíveis a quem consulta, do mais novo ao mais antigo, com os links de formalização de cada um. A API de contratos também traz o link de assinatura mais recente, documentado na referência de API.  
+`Node.js` `Express` `API REST` `JavaScript` `Testes automatizados`
+
+**Backup do banco com rotação segura**  
+Script que salva uma cópia de cada banco por execução, confere o arquivo antes de dar o nome final, só apaga os antigos depois do novo pronto e recusa começar sem espaço em disco. Testes protegem a escolha do que apagar, e a restauração ficou documentada.  
+`Node.js` `PostgreSQL` `Testes automatizados`
+
+**Digitação e revisão de regras com menos erros**  
+O código do banco de origem ficou editável na portabilidade e o envio é barrado quando está vazio, e um aviso indevido saiu da busca de cliente. O histórico de mudanças das regras passou a mostrar só as linhas que entraram e saíram.  
+`JavaScript` `CSS` `Puppeteer` `Testes automatizados`
+
+**Correções no ponto e na conexão de mensagens**  
+O abono de horas passou a cobrir só o que faltou no dia, sem apagar a hora extra, com sugestão de tempo calculada no servidor. O QR Code para conectar o número de mensagens voltou a funcionar, lido da própria página com tempo limite e uma leitura por vez.  
+`Node.js` `JavaScript` `HTML` `Puppeteer` `Testes automatizados`
+
 ### 18/12/2026 a 25/12/2026
 
 Linguagens da semana: JavaScript · CSS · HTML
@@ -46,6 +74,9 @@ Lotes, disparos, consultas, exportações e atualizações aparecem numa lista s
 Mais credenciais de parceiros e chaves de webhooks passaram a vir do cofre, lidas na hora para valer mesmo quando carregadas depois da inicialização. Documentos de RH deixaram de ficar em cache no navegador e abrem em nova aba sem serem barrados pelo bloqueador de pop-up.  
 `Node.js` `Express` `JavaScript` `Testes automatizados`
 
+<details>
+<summary>Ver semanas anteriores</summary>
+
 ### 11/12/2026 a 18/12/2026
 
 Linguagens da semana: JavaScript · CSS · HTML · SQL
@@ -73,9 +104,6 @@ Mudar a jornada de um colaborador não altera mais o cálculo dos dias anteriore
 **Carteira de clientes com mais um parceiro**  
 A carteira passou a importar e exibir os contratos de mais um parceiro, com novos campos na tela e métricas ajustadas.  
 `Node.js` `JavaScript` `HTML` `CSS` `Testes automatizados`
-
-<details>
-<summary>Ver semanas anteriores</summary>
 
 ### 04/12/2026 a 11/12/2026
 
